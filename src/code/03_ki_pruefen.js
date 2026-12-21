@@ -66,6 +66,14 @@ if (ki) {
   zusammenfassung = String(ki.zusammenfassung ?? '').trim().slice(0, 300);
   entwurf = String(ki.antwort ?? '').replace(/\r\n/g, '\n').trim();
 
+  // Anrede und Grußformel ergänzt das System – hält sich die KI nicht daran, wird hier gekürzt
+  const vorher = entwurf;
+  entwurf = entwurf
+    .replace(/^(guten (tag|morgen|abend)|hallo|sehr geehrte[rs]?|liebe[rs]?)\b[^\n]*\n+/i, '')
+    .replace(/\n+(mit freundlichen grüßen|freundliche grüße|viele grüße|beste grüße|mfg)\b[\s\S]*$/i, '')
+    .trim();
+  if (entwurf !== vorher) hinweise.push('Anrede/Grußformel der KI entfernt (ergänzt das System)');
+
   // 6. Inhalt des Entwurfs prüfen
   if (!entwurf) {
     hinweise.push('KI hat keinen Antwortentwurf geliefert');

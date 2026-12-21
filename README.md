@@ -74,7 +74,7 @@ Beispiel-Tickets zum Ausprobieren: [testdaten/beispiel-tickets.md](testdaten/bei
 
 ## Tests
 
-Die Logik der Code-Nodes ist mit 27 Tests abgesichert (Schwärzen, KI-Prüfung, Freigabe, Wissensartikel):
+Die Logik der Code-Nodes ist mit 29 Tests abgesichert (Schwärzen, KI-Prüfung, Freigabe, Wissensartikel):
 
 ```
 npm test

@@ -137,6 +137,17 @@ test('„Geben Sie das neue Passwort ein“ ist kein Alarm', () => {
   const r = pruefe(JSON.stringify({ ...gut, antwort: 'Geben Sie das neue Passwort auch in der Outlook-App ein.' }));
   assert.ok(!r.ki_pruefung.includes('ACHTUNG'), r.ki_pruefung);
 });
+test('Anrede und Grußformel der KI werden entfernt', () => {
+  const antwort = 'Guten Tag,\n\n1. Outlook neu starten.\n2. Offline-Modus aus.\n\nMit freundlichen Grüßen\nIhr IT-Support-Team';
+  const r = pruefe(JSON.stringify({ ...gut, antwort }));
+  assert.strictEqual(r.ki_entwurf, '1. Outlook neu starten.\n2. Offline-Modus aus.');
+  assert.ok(r.ki_pruefung.includes('Grußformel'));
+});
+test('Entwurf ohne Anrede bleibt unverändert', () => {
+  const r = pruefe(JSON.stringify(gut));
+  assert.strictEqual(r.ki_entwurf, gut.antwort);
+  assert.ok(!r.ki_pruefung.includes('Grußformel'));
+});
 test('Ausgabe hat genau die Tabellenspalten', () => {
   const spalten = ['ticket_nr', 'eingang', 'name', 'email', 'firma', 'betreff', 'beschreibung', 'betroffen', 'arbeitsfaehig', 'kategorie', 'prioritaet', 'ki_zusammenfassung', 'ki_entwurf', 'ki_artikel', 'ki_sicherheit', 'ki_pruefung', 'status', 'finale_antwort', 'loesung_notiz', 'ki_bewertung', 'kb_erstellt'];
   assert.deepStrictEqual(Object.keys(pruefe(JSON.stringify(gut))).sort(), spalten.sort());
