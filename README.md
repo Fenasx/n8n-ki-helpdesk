@@ -4,7 +4,7 @@ Ein kleiner 1st-Level-Helpdesk, gebaut mit n8n und einer KI (Google Gemini). Kun
 
 **Der Grundsatz: Die KI schlägt vor, der Code prüft, der Mensch entscheidet.**
 
-[![Demo-Video ansehen](docs/video-vorschau.png)](docs/demo.mp4)
+[![Demo-Video ansehen](docs/video-vorschau.png)](https://fenasx.github.io/n8n-ki-helpdesk/docs/demo.mp4)
 
 *Demo-Video (54 s): echter Durchlauf in n8n mit Gemini. Sprecher: KI-Stimme (ElevenLabs).*
 
