@@ -1,0 +1,494 @@
+{
+  "name": "Helpdesk 2 – Freigabe durch Techniker",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Freigabe (Mensch entscheidet)\nNur für angemeldete n8n-Nutzer.\n\n1. Ticketnummer eingeben\n2. Ticket, KI-Einordnung und Prüf-Hinweise ansehen\n3. Entwurf freigeben, korrigieren oder verwerfen\n4. Gespeichert wird auch, **ob die KI gut war** (unverändert / korrigiert / verworfen) – so lässt sich die KI-Qualität messen\n\nDie E-Mail an den Kunden ist ausgeschaltet, bis ein SMTP-Zugang eingetragen ist.",
+        "width": 520,
+        "height": 320,
+        "color": 7
+      },
+      "id": "f54e7ac0-92c0-6583-99b6-8b63b615cf75",
+      "name": "Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Ticket freigeben",
+        "formDescription": "Ticketnummer eingeben, z. B. T-261221-1430-K7Q",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Ticketnummer",
+              "fieldName": "ticket_nr",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Öffnen",
+          "path": "freigabe"
+        }
+      },
+      "id": "bbbe96ff-01a9-855c-fd39-154577db2435",
+      "name": "Ticket öffnen",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "82883639-9bd3-1636-8b26-a3cc21eded53"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "helpdesk_tickets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticket_nr",
+              "condition": "eq",
+              "keyValue": "={{ String($json.ticket_nr).trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "c8144fc1-59ef-c50a-245c-4f71a8cb8df7",
+      "name": "Ticket laden",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Freigabe-Seite vorbereiten: Ticket + KI-Ergebnis als HTML anzeigen.\n// Kundentext wird escaped, damit niemand über das Ticket HTML einschleusen kann.\nconst gesucht = String($('Ticket öffnen').first().json.ticket_nr ?? '').trim().toUpperCase();\nconst row = $input\n  .all()\n  .map((i) => i.json)\n  .find((r) => r && r.ticket_nr === gesucht);\n\nif (!row) {\n  return [{ json: { weiter: false, meldung: `Ticket ${gesucht || '(leer)'} wurde nicht gefunden.` } }];\n}\nif (!['entwurf', 'manuell'].includes(row.status)) {\n  return [{ json: { weiter: false, meldung: `Ticket ${row.ticket_nr} ist bereits bearbeitet (Status: ${row.status}).` } }];\n}\n\nconst esc = (s) =>\n  String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst absatz = (s) => esc(s).replace(/\\n/g, '<br>');\n\nconst sicherheitText = { hoch: '🟢 hoch', mittel: '🟡 mittel', niedrig: '🔴 niedrig' }[row.ki_sicherheit] || esc(row.ki_sicherheit);\nconst pruefung = String(row.ki_pruefung || 'OK')\n  .split(' | ')\n  .map((h) => `<li>${esc(h)}</li>`)\n  .join('');\n\nconst html = `\n<h3>${esc(row.ticket_nr)} · ${esc(row.betreff)}</h3>\n<p><b>Von:</b> ${esc(row.name)}, ${esc(row.firma)} (${esc(row.email)})<br>\n<b>Betroffen:</b> ${esc(row.betroffen)} · <b>Kann weiterarbeiten:</b> ${esc(row.arbeitsfaehig)}</p>\n<p><b>Beschreibung:</b><br>${absatz(row.beschreibung)}</p>\n<h4>KI-Einordnung</h4>\n<p><b>Kategorie:</b> ${esc(row.kategorie)} · <b>Priorität:</b> ${esc(row.prioritaet)}<br>\n<b>Zusammenfassung:</b> ${esc(row.ki_zusammenfassung) || '–'}<br>\n<b>Genutzte Artikel:</b> ${esc(row.ki_artikel) || 'keine'} · <b>Sicherheit:</b> ${sicherheitText}</p>\n<p><b>Automatische Prüfung:</b></p><ul>${pruefung}</ul>`;\n\nconst formular = [\n  { fieldType: 'html', elementName: 'ticket', html },\n  {\n    fieldLabel: 'Entscheidung',\n    fieldName: 'entscheidung',\n    fieldType: 'dropdown',\n    requiredField: true,\n    fieldOptions: {\n      values: [\n        { option: 'Antwort freigeben – Problem gelöst' },\n        { option: 'Antwort freigeben – Ticket bleibt offen' },\n        { option: 'KI-Entwurf verwerfen – ich bearbeite selbst' },\n      ],\n    },\n  },\n  {\n    fieldLabel: 'Antwort an den Kunden (KI-Entwurf, bei Bedarf korrigieren)',\n    fieldName: 'antwort',\n    fieldType: 'textarea',\n    defaultValue: row.ki_entwurf || '',\n  },\n  {\n    fieldLabel: 'Was hat das Problem gelöst? (wird zum Wissensartikel)',\n    fieldName: 'loesung_notiz',\n    fieldType: 'textarea',\n    placeholder: 'z. B. Offline-Modus war aktiv, ausgeschaltet → läuft wieder',\n  },\n];\n\nreturn [{ json: { weiter: true, row, formular } }];\n"
+      },
+      "id": "ed21f655-fda8-a116-92f9-6e8ef4f89a1f",
+      "name": "Anzeige vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "da85e4ad-41c8-b8a5-6697-81433022bbe5",
+              "leftValue": "={{ $json.weiter }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3cd0dff5-bcd6-9269-b4a0-ab1e5d019540",
+      "name": "Ticket offen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "page",
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify($json.formular) }}",
+        "options": {
+          "formTitle": "={{ $json.row.ticket_nr }}",
+          "buttonLabel": "Speichern",
+          "customCss": ":root {\n\t--container-width: 680px;\n}"
+        }
+      },
+      "id": "a71bdbef-9740-6770-cd75-4c9e7565e1f1",
+      "name": "Freigabe-Seite",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -100
+      ],
+      "webhookId": "d555ef36-3bc9-9084-fe6a-81f22eacbf9a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Entscheidung des Technikers auswerten und messen, wie gut die KI war.\nconst row = $('Anzeige vorbereiten').first().json.row;\nconst f = $input.first().json;\nconst norm = (s) => String(s ?? '').replace(/\\r\\n/g, '\\n').trim();\n\nconst entscheidung = norm(f.entscheidung);\nconst antwort = norm(f.antwort);\nconst entwurf = norm(row.ki_entwurf);\nconst notiz = norm(f.loesung_notiz);\n\nif (entscheidung.startsWith('KI-Entwurf verwerfen')) {\n  return [\n    {\n      json: {\n        ok: true,\n        meldung: `Ticket ${row.ticket_nr} steht auf „manuell“. Der KI-Entwurf wurde verworfen.`,\n        update: { ticket_nr: row.ticket_nr, status: 'manuell', ki_bewertung: 'verworfen', loesung_notiz: notiz },\n      },\n    },\n  ];\n}\n\nif (!antwort) {\n  return [{ json: { ok: false, meldung: 'Keine Antwort eingetragen – Ticket wurde nicht geändert.' } }];\n}\n\nconst geloest = entscheidung.includes('gelöst');\nconst ki_bewertung = !entwurf ? 'ohne KI-Entwurf' : antwort === entwurf ? 'unverändert übernommen' : 'korrigiert';\nconst status = geloest ? 'geloest' : 'beantwortet';\n\n// Anrede und Gruß ergänzt das System, nicht die KI\nconst nachricht = `Guten Tag ${row.name},\\n\\n${antwort}\\n\\nIhr Ticket: ${row.ticket_nr}\\n\\nViele Grüße\\nIhr IT-Support`;\n\nreturn [\n  {\n    json: {\n      ok: true,\n      meldung: `Ticket ${row.ticket_nr} gespeichert (Status: ${status}, KI-Entwurf: ${ki_bewertung}).`,\n      an: row.email,\n      betreff_mail: `[${row.ticket_nr}] ${row.betreff}`,\n      nachricht,\n      update: { ticket_nr: row.ticket_nr, status, finale_antwort: antwort, loesung_notiz: notiz, ki_bewertung },\n    },\n  },\n];\n"
+      },
+      "id": "df4a2a23-3d0a-4b9a-643f-039c4bd8b36f",
+      "name": "Entscheidung auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "40ac948b-a124-a51d-8ea5-71d92a541b0c",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "72fef0a3-9ac6-6482-c19d-05bf02b137e2",
+      "name": "Eingaben ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.update }];"
+      },
+      "id": "6a48bc2b-f855-7467-2a85-002d348d7224",
+      "name": "Nur Ticketfelder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "helpdesk_tickets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ticket_nr",
+              "condition": "eq",
+              "keyValue": "={{ $json.ticket_nr }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3e0ee4dd-c67e-1214-445d-96a101868aba",
+      "name": "Ticket aktualisieren",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0bc8c08b-578c-f292-645c-fc87fb9a1ed2",
+              "leftValue": "={{ $('Entscheidung auswerten').first().json.an }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0cc5979b-3a2e-7a9d-f27e-6cdf2f9e4b3d",
+      "name": "Antwort senden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "support@deine-firma.de",
+        "toEmail": "={{ $('Entscheidung auswerten').first().json.an }}",
+        "subject": "={{ $('Entscheidung auswerten').first().json.betreff_mail }}",
+        "emailFormat": "text",
+        "text": "={{ $('Entscheidung auswerten').first().json.nachricht }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "76f94685-17d8-5266-a78f-f6164fa24f8d",
+      "name": "E-Mail an Kunden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        -300
+      ],
+      "disabled": true,
+      "webhookId": "0ca0f237-2f59-32a6-65c0-38cce969239d",
+      "notesInFlow": true,
+      "notes": "Aus: SMTP-Zugang eintragen, dann aktivieren."
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Gespeichert",
+        "completionMessage": "={{ $('Entscheidung auswerten').first().json.meldung }}{{ $('Entscheidung auswerten').first().json.nachricht ? '\\n\\nAntwort an den Kunden:\\n\\n' + $('Entscheidung auswerten').first().json.nachricht : '' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d14443dd-45a1-ecdd-e2d7-e6dcce6c3ab8",
+      "name": "Gespeichert",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2420,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Nicht möglich",
+        "completionMessage": "={{ $json.meldung }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "65745758-14dc-e2c6-dacb-d1e6e233d1b2",
+      "name": "Nicht möglich",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Ticket öffnen": {
+      "main": [
+        [
+          {
+            "node": "Ticket laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket laden": {
+      "main": [
+        [
+          {
+            "node": "Anzeige vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anzeige vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Ticket offen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket offen?": {
+      "main": [
+        [
+          {
+            "node": "Freigabe-Seite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nicht möglich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe-Seite": {
+      "main": [
+        [
+          {
+            "node": "Entscheidung auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entscheidung auswerten": {
+      "main": [
+        [
+          {
+            "node": "Eingaben ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingaben ok?": {
+      "main": [
+        [
+          {
+            "node": "Nur Ticketfelder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nicht möglich",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nur Ticketfelder": {
+      "main": [
+        [
+          {
+            "node": "Ticket aktualisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket aktualisieren": {
+      "main": [
+        [
+          {
+            "node": "Antwort senden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort senden?": {
+      "main": [
+        [
+          {
+            "node": "E-Mail an Kunden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gespeichert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-Mail an Kunden": {
+      "main": [
+        [
+          {
+            "node": "Gespeichert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

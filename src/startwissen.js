@@ -1,0 +1,111 @@
+// Startwissen für die Wissensdatenbank (Beispieldaten, vor echtem Einsatz fachlich prüfen).
+// Wird in den Einrichtungs-Workflow eingebaut.
+module.exports = [
+  {
+    artikel_id: 'KB-001',
+    titel: 'Outlook zeigt keine neuen E-Mails oder hängt bei „Wird aktualisiert“',
+    kategorie: 'E-Mail/Outlook',
+    symptome: 'Neue E-Mails kommen in Outlook nicht an, Statusleiste zeigt „Verbindung getrennt“ oder „Wird aktualisiert“. In Outlook im Web sind die E-Mails aber da.',
+    loesung: [
+      'In Outlook im Web (outlook.office.com) prüfen, ob die E-Mails dort ankommen. Wenn ja, liegt es am Outlook-Programm auf dem PC.',
+      'Outlook komplett schließen (im Task-Manager prüfen, dass es nicht mehr läuft) und neu starten.',
+      'Unter „Senden/Empfangen“ prüfen, ob „Offline arbeiten“ eingeschaltet ist, und es ausschalten.',
+      'Office-Updates installieren (Datei > Office-Konto > Updateoptionen > Jetzt aktualisieren).',
+      'Hilft das nicht: an den 2nd Level geben (neues Outlook-Profil anlegen).',
+    ],
+  },
+  {
+    artikel_id: 'KB-002',
+    titel: 'Teams: Andere hören mich nicht oder ich höre nichts in Besprechungen',
+    kategorie: 'Teams',
+    symptome: 'In Teams-Besprechungen kommt kein Ton an oder das eigene Mikrofon wird nicht gehört.',
+    loesung: [
+      'In der Besprechung über „Weitere Optionen (…)“ > „Einstellungen“ > „Geräteeinstellungen“ das richtige Mikrofon und den richtigen Lautsprecher auswählen.',
+      'Prüfen, ob das Mikrofon stummgeschaltet ist – in Teams und am Headset.',
+      'Windows: Einstellungen > Datenschutz und Sicherheit > Mikrofon > Zugriff für Apps erlauben.',
+      'Headset ab- und wieder anstecken, Teams neu starten.',
+      'Testanruf machen: Teams > Einstellungen > Geräte > „Testanruf tätigen“.',
+    ],
+  },
+  {
+    artikel_id: 'KB-003',
+    titel: 'Passwort vergessen oder Konto gesperrt (Microsoft 365)',
+    kategorie: 'Konto/Passwort/MFA',
+    symptome: 'Anmeldung bei Microsoft 365 klappt nicht, Passwort vergessen oder Meldung „Konto gesperrt“.',
+    loesung: [
+      'Passwort selbst zurücksetzen unter https://passwordreset.microsoftonline.com (funktioniert, wenn die Selbstbedienung eingerichtet ist).',
+      'Nach zu vielen Fehlversuchen nicht weiter probieren, sondern kurz warten – die Sperre hebt sich nach kurzer Zeit selbst auf.',
+      'Klappt das Zurücksetzen nicht: Wir setzen das Passwort zurück und übermitteln das Einmal-Passwort auf einem zweiten Weg, niemals per E-Mail.',
+      'Nach dem Zurücksetzen das neue Passwort auch auf dem Handy eingeben (Outlook-App, Teams).',
+    ],
+  },
+  {
+    artikel_id: 'KB-004',
+    titel: 'Neues Handy: Microsoft Authenticator (MFA) neu einrichten',
+    kategorie: 'Konto/Passwort/MFA',
+    symptome: 'Neues Handy, die Anmeldebestätigung (MFA) kommt nur auf dem alten Gerät an oder gar nicht.',
+    loesung: [
+      'Wenn das alte Handy noch funktioniert: am PC https://mysignins.microsoft.com/security-info öffnen, „Anmeldemethode hinzufügen“ > Authenticator-App wählen und den QR-Code mit dem neuen Handy scannen.',
+      'Danach das alte Gerät in der Liste der Anmeldemethoden löschen.',
+      'Ist das alte Handy weg oder kaputt: an den 2nd Level geben, der Admin muss die MFA-Registrierung zurücksetzen.',
+      'Niemals Anmeldeanfragen bestätigen, die man nicht selbst ausgelöst hat – sofort melden.',
+    ],
+  },
+  {
+    artikel_id: 'KB-005',
+    titel: 'Drucker druckt nicht, Auftrag hängt in der Warteschlange',
+    kategorie: 'Drucker',
+    symptome: 'Druckauftrag wird gesendet, aber nichts kommt raus. Auftrag bleibt in der Warteschlange stehen.',
+    loesung: [
+      'Am Drucker prüfen: eingeschaltet, Papier, Toner, Fehlermeldung im Display?',
+      'Am PC: Einstellungen > Bluetooth und Geräte > Drucker und Scanner > Drucker auswählen > „Druckwarteschlange öffnen“ und hängende Aufträge abbrechen.',
+      'Drucker und PC neu starten.',
+      'Prüfen, ob beim Drucken der richtige Drucker ausgewählt ist.',
+      'Betrifft es mehrere Kollegen: Netzwerkverbindung des Druckers prüfen und an den 2nd Level geben.',
+    ],
+  },
+  {
+    artikel_id: 'KB-006',
+    titel: 'OneDrive synchronisiert nicht (rotes X oder „Angehalten“)',
+    kategorie: 'OneDrive/SharePoint',
+    symptome: 'Dateien werden nicht hochgeladen, OneDrive-Symbol zeigt ein rotes X, ein Pausezeichen oder eine Fehlermeldung.',
+    loesung: [
+      'Auf das OneDrive-Wolkensymbol in der Taskleiste klicken und die Statusmeldung lesen.',
+      'Ist die Synchronisierung angehalten: „Synchronisierung fortsetzen“ wählen.',
+      'Ist OneDrive abgemeldet: neu anmelden.',
+      'Fehler bei einzelnen Dateien: ungültige Zeichen im Dateinamen oder zu lange Pfade kürzen; prüfen, ob die Datei noch in einem Programm geöffnet ist.',
+      'Prüfen, ob der OneDrive-Speicher voll ist.',
+      'Hilft nichts: OneDrive beenden und neu starten, danach an den 2nd Level geben.',
+    ],
+  },
+  {
+    artikel_id: 'KB-007',
+    titel: 'Postfach voll – E-Mails können nicht gesendet oder empfangen werden',
+    kategorie: 'E-Mail/Outlook',
+    symptome: 'Meldung „Postfach ist voll“ oder „Speicherkontingent überschritten“, E-Mails gehen nicht raus.',
+    loesung: [
+      'Belegten Speicher prüfen: Outlook im Web > Einstellungen > Allgemein > Speicher.',
+      'Ordner „Gelöschte Elemente“ leeren und große Anhänge in „Gesendete Elemente“ löschen.',
+      'Falls vorhanden, alte E-Mails ins Online-Archiv verschieben.',
+      'Reicht das nicht: an den 2nd Level geben (Archivierung einrichten oder größere Lizenz prüfen).',
+    ],
+  },
+  {
+    artikel_id: 'KB-008',
+    titel: 'Kein Internet an einem einzelnen PC',
+    kategorie: 'Netzwerk/WLAN',
+    symptome: 'Ein PC hat kein Internet, Webseiten laden nicht, Outlook und Teams sind getrennt.',
+    loesung: [
+      'Fragen, ob Kollegen Internet haben. Sind alle betroffen: sofort als dringend behandeln (Router oder Leitung).',
+      'Prüfen, ob der Flugmodus aus ist; WLAN aus- und wieder einschalten bzw. Netzwerkkabel prüfen.',
+      'PC neu starten.',
+      'Windows-Problembehandlung starten: Einstellungen > System > Problembehandlung > Andere Problembehandlungen > Netzwerk und Internet.',
+      'Hilft nichts: an den 2nd Level geben.',
+    ],
+  },
+].map((a) => ({
+  ...a,
+  loesung: a.loesung.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+  quelle: 'Startwissen',
+  freigegeben: true,
+}));

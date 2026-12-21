@@ -1,0 +1,11 @@
+{
+  "name": "n8n-ki-helpdesk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1st-Level-Helpdesk mit n8n und KI: Einordnung, Antwortentwurf, Freigabe durch Menschen, Wissensartikel",
+  "scripts": {
+    "build": "node src/build.js",
+    "test": "node test/test-code.js"
+  },
+  "license": "MIT"
+}

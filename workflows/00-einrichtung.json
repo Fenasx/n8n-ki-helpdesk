@@ -1,0 +1,291 @@
+{
+  "name": "Helpdesk 0 – Einrichtung (einmal ausführen)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Einrichtung\nEinmal auf **Execute workflow** klicken.\n\nLegt die Tabellen **helpdesk_tickets** und **helpdesk_wissen** an (Menü links: *Data tables*) und füllt die Wissensdatenbank mit 8 Beispiel-Artikeln.\n\nMehrfach ausführen ist ungefährlich: vorhandene Tabellen bleiben, Artikel werden nur aktualisiert.",
+        "width": 460,
+        "height": 240,
+        "color": 7
+      },
+      "id": "67df9dde-0266-93b6-9d43-4823d57d29ab",
+      "name": "Info",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2f5c4ed0-74f2-60f1-e7d4-5d4761a1875a",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "helpdesk_tickets",
+        "columns": {
+          "column": [
+            {
+              "name": "ticket_nr",
+              "type": "string"
+            },
+            {
+              "name": "eingang",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "email",
+              "type": "string"
+            },
+            {
+              "name": "firma",
+              "type": "string"
+            },
+            {
+              "name": "betreff",
+              "type": "string"
+            },
+            {
+              "name": "beschreibung",
+              "type": "string"
+            },
+            {
+              "name": "betroffen",
+              "type": "string"
+            },
+            {
+              "name": "arbeitsfaehig",
+              "type": "string"
+            },
+            {
+              "name": "kategorie",
+              "type": "string"
+            },
+            {
+              "name": "prioritaet",
+              "type": "string"
+            },
+            {
+              "name": "ki_zusammenfassung",
+              "type": "string"
+            },
+            {
+              "name": "ki_entwurf",
+              "type": "string"
+            },
+            {
+              "name": "ki_artikel",
+              "type": "string"
+            },
+            {
+              "name": "ki_sicherheit",
+              "type": "string"
+            },
+            {
+              "name": "ki_pruefung",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "finale_antwort",
+              "type": "string"
+            },
+            {
+              "name": "loesung_notiz",
+              "type": "string"
+            },
+            {
+              "name": "ki_bewertung",
+              "type": "string"
+            },
+            {
+              "name": "kb_erstellt",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "e6a2dbee-96cd-1e8c-56aa-9d1085795034",
+      "name": "Tabelle Tickets anlegen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "helpdesk_wissen",
+        "columns": {
+          "column": [
+            {
+              "name": "artikel_id",
+              "type": "string"
+            },
+            {
+              "name": "titel",
+              "type": "string"
+            },
+            {
+              "name": "kategorie",
+              "type": "string"
+            },
+            {
+              "name": "symptome",
+              "type": "string"
+            },
+            {
+              "name": "loesung",
+              "type": "string"
+            },
+            {
+              "name": "quelle",
+              "type": "string"
+            },
+            {
+              "name": "freigegeben",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "db4c63d2-50ae-e1bc-b9d0-60866d9b9a35",
+      "name": "Tabelle Wissen anlegen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Beispiel-Artikel (Testdaten). Vor echtem Einsatz fachlich prüfen.\nconst artikel = [\n  {\n    \"artikel_id\": \"KB-001\",\n    \"titel\": \"Outlook zeigt keine neuen E-Mails oder hängt bei „Wird aktualisiert“\",\n    \"kategorie\": \"E-Mail/Outlook\",\n    \"symptome\": \"Neue E-Mails kommen in Outlook nicht an, Statusleiste zeigt „Verbindung getrennt“ oder „Wird aktualisiert“. In Outlook im Web sind die E-Mails aber da.\",\n    \"loesung\": \"1. In Outlook im Web (outlook.office.com) prüfen, ob die E-Mails dort ankommen. Wenn ja, liegt es am Outlook-Programm auf dem PC.\\n2. Outlook komplett schließen (im Task-Manager prüfen, dass es nicht mehr läuft) und neu starten.\\n3. Unter „Senden/Empfangen“ prüfen, ob „Offline arbeiten“ eingeschaltet ist, und es ausschalten.\\n4. Office-Updates installieren (Datei > Office-Konto > Updateoptionen > Jetzt aktualisieren).\\n5. Hilft das nicht: an den 2nd Level geben (neues Outlook-Profil anlegen).\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-002\",\n    \"titel\": \"Teams: Andere hören mich nicht oder ich höre nichts in Besprechungen\",\n    \"kategorie\": \"Teams\",\n    \"symptome\": \"In Teams-Besprechungen kommt kein Ton an oder das eigene Mikrofon wird nicht gehört.\",\n    \"loesung\": \"1. In der Besprechung über „Weitere Optionen (…)“ > „Einstellungen“ > „Geräteeinstellungen“ das richtige Mikrofon und den richtigen Lautsprecher auswählen.\\n2. Prüfen, ob das Mikrofon stummgeschaltet ist – in Teams und am Headset.\\n3. Windows: Einstellungen > Datenschutz und Sicherheit > Mikrofon > Zugriff für Apps erlauben.\\n4. Headset ab- und wieder anstecken, Teams neu starten.\\n5. Testanruf machen: Teams > Einstellungen > Geräte > „Testanruf tätigen“.\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-003\",\n    \"titel\": \"Passwort vergessen oder Konto gesperrt (Microsoft 365)\",\n    \"kategorie\": \"Konto/Passwort/MFA\",\n    \"symptome\": \"Anmeldung bei Microsoft 365 klappt nicht, Passwort vergessen oder Meldung „Konto gesperrt“.\",\n    \"loesung\": \"1. Passwort selbst zurücksetzen unter https://passwordreset.microsoftonline.com (funktioniert, wenn die Selbstbedienung eingerichtet ist).\\n2. Nach zu vielen Fehlversuchen nicht weiter probieren, sondern kurz warten – die Sperre hebt sich nach kurzer Zeit selbst auf.\\n3. Klappt das Zurücksetzen nicht: Wir setzen das Passwort zurück und übermitteln das Einmal-Passwort auf einem zweiten Weg, niemals per E-Mail.\\n4. Nach dem Zurücksetzen das neue Passwort auch auf dem Handy eingeben (Outlook-App, Teams).\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-004\",\n    \"titel\": \"Neues Handy: Microsoft Authenticator (MFA) neu einrichten\",\n    \"kategorie\": \"Konto/Passwort/MFA\",\n    \"symptome\": \"Neues Handy, die Anmeldebestätigung (MFA) kommt nur auf dem alten Gerät an oder gar nicht.\",\n    \"loesung\": \"1. Wenn das alte Handy noch funktioniert: am PC https://mysignins.microsoft.com/security-info öffnen, „Anmeldemethode hinzufügen“ > Authenticator-App wählen und den QR-Code mit dem neuen Handy scannen.\\n2. Danach das alte Gerät in der Liste der Anmeldemethoden löschen.\\n3. Ist das alte Handy weg oder kaputt: an den 2nd Level geben, der Admin muss die MFA-Registrierung zurücksetzen.\\n4. Niemals Anmeldeanfragen bestätigen, die man nicht selbst ausgelöst hat – sofort melden.\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-005\",\n    \"titel\": \"Drucker druckt nicht, Auftrag hängt in der Warteschlange\",\n    \"kategorie\": \"Drucker\",\n    \"symptome\": \"Druckauftrag wird gesendet, aber nichts kommt raus. Auftrag bleibt in der Warteschlange stehen.\",\n    \"loesung\": \"1. Am Drucker prüfen: eingeschaltet, Papier, Toner, Fehlermeldung im Display?\\n2. Am PC: Einstellungen > Bluetooth und Geräte > Drucker und Scanner > Drucker auswählen > „Druckwarteschlange öffnen“ und hängende Aufträge abbrechen.\\n3. Drucker und PC neu starten.\\n4. Prüfen, ob beim Drucken der richtige Drucker ausgewählt ist.\\n5. Betrifft es mehrere Kollegen: Netzwerkverbindung des Druckers prüfen und an den 2nd Level geben.\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-006\",\n    \"titel\": \"OneDrive synchronisiert nicht (rotes X oder „Angehalten“)\",\n    \"kategorie\": \"OneDrive/SharePoint\",\n    \"symptome\": \"Dateien werden nicht hochgeladen, OneDrive-Symbol zeigt ein rotes X, ein Pausezeichen oder eine Fehlermeldung.\",\n    \"loesung\": \"1. Auf das OneDrive-Wolkensymbol in der Taskleiste klicken und die Statusmeldung lesen.\\n2. Ist die Synchronisierung angehalten: „Synchronisierung fortsetzen“ wählen.\\n3. Ist OneDrive abgemeldet: neu anmelden.\\n4. Fehler bei einzelnen Dateien: ungültige Zeichen im Dateinamen oder zu lange Pfade kürzen; prüfen, ob die Datei noch in einem Programm geöffnet ist.\\n5. Prüfen, ob der OneDrive-Speicher voll ist.\\n6. Hilft nichts: OneDrive beenden und neu starten, danach an den 2nd Level geben.\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-007\",\n    \"titel\": \"Postfach voll – E-Mails können nicht gesendet oder empfangen werden\",\n    \"kategorie\": \"E-Mail/Outlook\",\n    \"symptome\": \"Meldung „Postfach ist voll“ oder „Speicherkontingent überschritten“, E-Mails gehen nicht raus.\",\n    \"loesung\": \"1. Belegten Speicher prüfen: Outlook im Web > Einstellungen > Allgemein > Speicher.\\n2. Ordner „Gelöschte Elemente“ leeren und große Anhänge in „Gesendete Elemente“ löschen.\\n3. Falls vorhanden, alte E-Mails ins Online-Archiv verschieben.\\n4. Reicht das nicht: an den 2nd Level geben (Archivierung einrichten oder größere Lizenz prüfen).\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  },\n  {\n    \"artikel_id\": \"KB-008\",\n    \"titel\": \"Kein Internet an einem einzelnen PC\",\n    \"kategorie\": \"Netzwerk/WLAN\",\n    \"symptome\": \"Ein PC hat kein Internet, Webseiten laden nicht, Outlook und Teams sind getrennt.\",\n    \"loesung\": \"1. Fragen, ob Kollegen Internet haben. Sind alle betroffen: sofort als dringend behandeln (Router oder Leitung).\\n2. Prüfen, ob der Flugmodus aus ist; WLAN aus- und wieder einschalten bzw. Netzwerkkabel prüfen.\\n3. PC neu starten.\\n4. Windows-Problembehandlung starten: Einstellungen > System > Problembehandlung > Andere Problembehandlungen > Netzwerk und Internet.\\n5. Hilft nichts: an den 2nd Level geben.\",\n    \"quelle\": \"Startwissen\",\n    \"freigegeben\": true\n  }\n];\nreturn artikel.map((json) => ({ json }));\n"
+      },
+      "id": "9c1ac846-e010-af7f-a179-27260a282b70",
+      "name": "Startwissen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "helpdesk_wissen"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "artikel_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.artikel_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ba96dbc8-bced-9e77-1446-006a669e4ba8",
+      "name": "Artikel speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Tabelle Tickets anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle Tickets anlegen": {
+      "main": [
+        [
+          {
+            "node": "Tabelle Wissen anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle Wissen anlegen": {
+      "main": [
+        [
+          {
+            "node": "Startwissen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Startwissen": {
+      "main": [
+        [
+          {
+            "node": "Artikel speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
