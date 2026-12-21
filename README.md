@@ -80,7 +80,7 @@ Die Logik der Code-Nodes ist mit 27 Tests abgesichert (Schwärzen, KI-Prüfung, 
 npm test
 ```
 
-Mit echtem Gemini lokal getestet. Zusätzlich lief ein automatischer Durchlauf in einer n8n-Instanz (Version 2.50) mit einer Test-KI: Einrichtung, Ticket per Formular, kaputte KI-Antwort, KI-Ausfall mit falschem Schlüssel, Freigabe, doppelte Freigabe, Wissensartikel, zweiter Lauf ohne Duplikate. `test/testvarianten.js` erzeugt dafür Varianten der Workflows ohne echten KI-Zugang.
+Mit echtem Gemini lokal getestet. Zusätzlich lief ein automatischer Durchlauf in einer n8n-Instanz (Version 2.50; Modell gemini-3.6-flash, änderbar über GEMINI_MODELL beim Build) mit einer Test-KI: Einrichtung, Ticket per Formular, kaputte KI-Antwort, KI-Ausfall mit falschem Schlüssel, Freigabe, doppelte Freigabe, Wissensartikel, zweiter Lauf ohne Duplikate. `test/testvarianten.js` erzeugt dafür Varianten der Workflows ohne echten KI-Zugang.
 
 ## Aufbau des Projekts
 

@@ -18,7 +18,7 @@ const KATEGORIEN = [
 ];
 const T_TICKETS = 'helpdesk_tickets';
 const T_WISSEN = 'helpdesk_wissen';
-const MODELL = 'models/gemini-2.5-flash';
+const MODELL = process.env.GEMINI_MODELL || 'models/gemini-3.6-flash';
 
 const code = (datei) =>
   fs
