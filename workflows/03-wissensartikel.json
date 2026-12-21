@@ -121,6 +121,7 @@
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.prompt }}",
+        "needsFallback": true,
         "batching": {}
       },
       "id": "0e850a65-4217-c508-60b8-5e49d3f3de1b",
@@ -132,7 +133,7 @@
         0
       ],
       "retryOnFail": true,
-      "maxTries": 2,
+      "maxTries": 3,
       "waitBetweenTries": 5000,
       "onError": "continueRegularOutput"
     },
@@ -150,6 +151,23 @@
       "typeVersion": 1.2,
       "position": [
         880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2,
+          "maxOutputTokens": 8192
+        }
+      },
+      "id": "328c8175-801c-7451-904a-62ced5142f70",
+      "name": "Gemini (Ersatz)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
         220
       ]
     },
@@ -300,6 +318,17 @@
             "node": "KI: Artikel schreiben",
             "type": "ai_languageModel",
             "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Ersatz)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI: Artikel schreiben",
+            "type": "ai_languageModel",
+            "index": 1
           }
         ]
       ]

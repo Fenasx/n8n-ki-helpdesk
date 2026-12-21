@@ -19,6 +19,7 @@ const KATEGORIEN = [
 const T_TICKETS = 'helpdesk_tickets';
 const T_WISSEN = 'helpdesk_wissen';
 const MODELL = process.env.GEMINI_MODELL || 'models/gemini-3.6-flash';
+const MODELL_ERSATZ = process.env.GEMINI_MODELL_ERSATZ || 'models/gemini-3.5-flash-lite';
 
 const code = (datei) =>
   fs
@@ -40,11 +41,11 @@ function node(wf, name, type, typeVersion, parameters, extra = {}) {
   wf.nodes.push(n);
   return n;
 }
-function verbinde(wf, von, nach, { ausgang = 0, art = 'main' } = {}) {
+function verbinde(wf, von, nach, { ausgang = 0, art = 'main', zielIndex = 0 } = {}) {
   wf.connections[von] ??= {};
   wf.connections[von][art] ??= [];
   while (wf.connections[von][art].length <= ausgang) wf.connections[von][art].push([]);
-  wf.connections[von][art][ausgang].push({ node: nach, type: art, index: 0 });
+  wf.connections[von][art][ausgang].push({ node: nach, type: art, index: zielIndex });
 }
 function notiz(wf, name, text, position, width = 420, height = 300, color = 7) {
   node(wf, name, 'n8n-nodes-base.stickyNote', 1, { content: text, width, height, color }, { position });
@@ -75,8 +76,8 @@ function ki(wf, name, modellName, position) {
     name,
     '@n8n/n8n-nodes-langchain.chainLlm',
     1.9,
-    { promptType: 'define', text: '={{ $json.prompt }}', batching: {} },
-    { position, retryOnFail: true, maxTries: 2, waitBetweenTries: 5000, onError: 'continueRegularOutput' },
+    { promptType: 'define', text: '={{ $json.prompt }}', needsFallback: true, batching: {} },
+    { position, retryOnFail: true, maxTries: 3, waitBetweenTries: 5000, onError: 'continueRegularOutput' },
   );
   node(
     wf,
@@ -87,6 +88,17 @@ function ki(wf, name, modellName, position) {
     { position: [position[0], position[1] + 220] },
   );
   verbinde(wf, modellName, name, { art: 'ai_languageModel' });
+  // Ersatzmodell, falls das Hauptmodell überlastet ist (z. B. 503 „high demand“)
+  const ersatz = `${modellName} (Ersatz)`;
+  node(
+    wf,
+    ersatz,
+    '@n8n/n8n-nodes-langchain.lmChatGoogleGemini',
+    1.2,
+    { modelName: MODELL_ERSATZ, options: { temperature: 0.2, maxOutputTokens: 8192 } },
+    { position: [position[0] + 160, position[1] + 220] },
+  );
+  verbinde(wf, ersatz, name, { art: 'ai_languageModel', zielIndex: 1 });
 }
 const neuerWorkflow = (name) => ({ name, nodes: [], connections: {}, settings: { executionOrder: 'v1' }, pinData: {}, active: false, tags: [] });
 const option = (o) => ({ option: o });

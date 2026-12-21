@@ -159,6 +159,7 @@
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.prompt }}",
+        "needsFallback": true,
         "batching": {}
       },
       "id": "40f5cd65-c777-5cd6-7246-d354428a7503",
@@ -170,7 +171,7 @@
         0
       ],
       "retryOnFail": true,
-      "maxTries": 2,
+      "maxTries": 3,
       "waitBetweenTries": 5000,
       "onError": "continueRegularOutput"
     },
@@ -188,6 +189,23 @@
       "typeVersion": 1.2,
       "position": [
         880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2,
+          "maxOutputTokens": 8192
+        }
+      },
+      "id": "9d3856e6-c9a6-f81b-c082-62b060a8ece2",
+      "name": "Gemini (Ersatz)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
         220
       ]
     },
@@ -300,6 +318,17 @@
             "node": "KI: Ticket einordnen",
             "type": "ai_languageModel",
             "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Ersatz)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI: Ticket einordnen",
+            "type": "ai_languageModel",
+            "index": 1
           }
         ]
       ]
